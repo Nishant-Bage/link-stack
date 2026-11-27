@@ -35,6 +35,17 @@ test('editing rejects duplicates and stale records without changing the library'
   assert.equal(items.length,2);
 });
 
+test('type filters compose with search and sorting preserves source order', () => {
+  const items = addLink(first,{kind:'text',content:'Useful notes',title:'A note'},'note','2026-11-27T10:00:00Z');
+  const before = structuredClone(items);
+  assert.deepEqual(selectLinks(items,{kind:'link'}), first);
+  assert.equal(selectLinks(items,{kind:'text',search:'useful'})[0].id,'note');
+  assert.equal(selectLinks(items,{sort:'oldest'})[0].id,'one');
+  assert.equal(selectLinks(items,{sort:'newest'})[0].id,'note');
+  assert.equal(selectLinks(items,{sort:'title'})[0].id,'note');
+  assert.deepEqual(items,before);
+});
+
 test("normalizes host and default port but preserves meaningful paths, query, and anchors", () => {
   assert.equal(
     normalizeUrl("https://EXAMPLE.com:443/docs?q=one#two"),

@@ -96,6 +96,11 @@
             ><input id="favorites" type="checkbox" />Favorites only</label
           >
         </div>
+        <div class="library-controls">
+          <label>Type<select id="type-filter"><option value="">All items</option><option value="link">Links</option><option value="text">Text</option><option value="email">Email addresses</option></select></label>
+          <label>Sort<select id="sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select></label>
+        </div>
+        <div class="results-summary"><p id="results-count" role="status"></p><button id="reset-filters" class="quiet">Reset filters</button></div>
         <div id="links"></div>
         <p id="empty" class="empty" hidden>
           No links yet. Save a page you want to come back to.

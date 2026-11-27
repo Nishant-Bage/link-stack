@@ -91,17 +91,19 @@ export function addLink(links, input, id, savedAt) {
 
 export function selectLinks(
   links,
-  { search = "", stack = "", favorites = false } = {},
+  { search = "", stack = "", favorites = false, kind = "", sort = "newest" } = {},
 ) {
   const term = search.trim().toLocaleLowerCase();
   return links.filter(
     (link) =>
       (!stack || link.stack === stack) &&
+      (!kind || (link.kind ?? "link") === kind) &&
       (!favorites || link.favorite) &&
       `${link.title} ${link.url ?? link.content} ${link.stack}`
         .toLocaleLowerCase()
         .includes(term),
-  );
+  ).sort((a, b) => sort === "title" ? a.title.localeCompare(b.title) :
+    sort === "oldest" ? Date.parse(a.savedAt) - Date.parse(b.savedAt) : Date.parse(b.savedAt) - Date.parse(a.savedAt));
 }
 
 export function applyChange(links, action) {

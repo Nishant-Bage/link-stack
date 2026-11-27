@@ -28,6 +28,8 @@ function render() {
     search: $("search").value,
     stack: $("stack-filter").value,
     favorites: $("favorites").checked,
+    kind: $("type-filter").value,
+    sort: $("sort").value,
   });
   $("links").replaceChildren(
     ...visible.map((link) =>
@@ -52,6 +54,7 @@ function render() {
     ),
   );
   $("count").textContent = String(links.length);
+  $("results-count").textContent = `Showing ${visible.length} of ${links.length} items`;
   $("empty").hidden = visible.length > 0;
   $("empty").textContent = links.length
     ? "No matching items. Try another search or filter."
@@ -146,8 +149,14 @@ $("undo").addEventListener("click", () => {
       $("undo").hidden = true;
     });
 });
-for (const id of ["search", "stack-filter", "favorites"])
+for (const id of ["search", "stack-filter", "favorites", "type-filter", "sort"])
   $(id).addEventListener("input", render);
+$("reset-filters").addEventListener("click", () => {
+  for (const id of ["search", "stack-filter", "type-filter"]) $(id).value = "";
+  $("favorites").checked = false;
+  $("sort").value = "newest";
+  render();
+});
 $("expand").addEventListener("click", () =>
   chrome.tabs.create({ url: chrome.runtime.getURL("index.html?view=library") }),
 );
