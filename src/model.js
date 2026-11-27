@@ -1,4 +1,7 @@
 export const STORAGE_KEY = "link-stack:v1";
+export const MAX_ITEMS = 2000;
+// UTF-8 and JSON escaping can make a full library much larger than its text.
+export const MAX_BACKUP_BYTES = 128_000_000;
 
 export function normalizeContent(input) {
   const kind = input.kind ?? "link";
@@ -31,6 +34,7 @@ export function normalizeUrl(value) {
 
 export function validateLinks(value) {
   if (!Array.isArray(value)) throw new Error("Saved data is not a link list.");
+  if (value.length > MAX_ITEMS) throw new Error("The library supports up to 2,000 items.");
   const ids = new Set();
   const urls = new Set();
   return value.map((link) => {
@@ -130,6 +134,17 @@ export function applyChange(links, action) {
   const existing = links.find((link) => link.id === action.id);
   if (!existing)
     throw new Error("This link no longer exists. Refresh your library.");
+  if (action.type === "edit") {
+    const payload = normalizeContent(action.input);
+    if (links.some(item => item.id !== existing.id && itemKey(item) === itemKey(payload)))
+      throw new Error("This item is already saved.");
+    const title = String(action.input.title || "").trim().slice(0, 300) ||
+      (payload.url ? new URL(payload.url).hostname : payload.content.split(/\r?\n/)[0].slice(0, 80));
+    const stack = String(action.input.stack || "Inbox").trim().slice(0, 60) || "Inbox";
+    // Reconstruct the record so changing kind cannot retain an old URL/content.
+    const updated = {id:existing.id, savedAt:existing.savedAt, favorite:existing.favorite, title, stack, ...payload};
+    return links.map(item => item.id === existing.id ? updated : item);
+  }
   if (action.type === "remove")
     return links.filter((link) => link.id !== action.id);
   if (action.type === "favorite")

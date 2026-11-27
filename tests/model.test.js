@@ -20,6 +20,21 @@ const first = addLink(
   savedAt,
 );
 
+test('editing moves stacks and changes content while preserving identity and favorites', () => {
+  const favorites = applyChange(first, {type:'favorite',id:'one'});
+  const edited = applyChange(favorites, {type:'edit',id:'one',input:{kind:'text',content:'Read these notes',title:'Notes',stack:'Work'}});
+  assert.deepEqual(edited[0], {id:'one',savedAt,favorite:true,title:'Notes',stack:'Work',kind:'text',content:'Read these notes'});
+  assert.equal(first[0].url, 'https://example.com/docs#intro');
+  assert.deepEqual(validateLinks(edited), edited);
+});
+
+test('editing rejects duplicates and stale records without changing the library', () => {
+  const items = addLink(first,{kind:'text',content:'Existing note'},'two',savedAt);
+  assert.throws(() => applyChange(items,{type:'edit',id:'one',input:{kind:'text',content:'Existing note'}}), /already saved/);
+  assert.throws(() => applyChange(items,{type:'edit',id:'missing',input:{kind:'text',content:'New'}}), /no longer exists/);
+  assert.equal(items.length,2);
+});
+
 test("normalizes host and default port but preserves meaningful paths, query, and anchors", () => {
   assert.equal(
     normalizeUrl("https://EXAMPLE.com:443/docs?q=one#two"),
