@@ -30,6 +30,7 @@
         </button>
       </section>
       <form id="add-form" hidden>
+        <h2 id="form-heading">Add an item</h2>
         <label>Save as<select id="kind"><option value="link">Link</option><option value="text">Text / email message</option><option value="email">Email address</option></select></label>
         <label
           >URL<input
@@ -55,7 +56,7 @@
             value="Inbox" /></label
         ><datalist id="stack-options"></datalist>
         <div class="actions">
-          <button class="primary" type="submit">Save item</button
+          <button id="save-item" class="primary" type="submit">Save item</button
           ><button id="cancel" type="button" class="quiet">Cancel</button>
         </div>
       </form>

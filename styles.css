@@ -293,6 +293,7 @@ input[type="checkbox"] {
   gap: 4px;
 }
 .card-actions button:first-child { font-size: 12px; padding: 5px; }
+.card-actions .text-action { font-size: 12px; padding: 5px; }
 .icon-button {
   padding: 2px 5px;
   border: 0;

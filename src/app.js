@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 let links = [];
 let removed = null;
 let busy = false;
+let editingId = null;
 
 function notify(text, error = false) {
   $("message").textContent = text;
@@ -46,6 +47,7 @@ function render() {
             notify("Could not copy. Select the content and copy it manually.", true);
           }
         },
+        openEditor,
       ),
     ),
   );
@@ -81,14 +83,30 @@ function updateCapture() {
   $("content").disabled = isLink;
   $("content").required = !isLink;
 }
-$("kind").addEventListener("change", updateCapture);
-$("toggle-manual").addEventListener("click", () => {
-  $("add-form").hidden = false;
-  ($("kind").value === "link" ? $("url") : $("content")).focus();
-});
-$("cancel").addEventListener("click", () => {
+function closeEditor() {
+  editingId = null;
+  $("add-form").reset();
+  updateCapture();
   $("add-form").hidden = true;
-});
+  $("toggle-manual").focus();
+}
+function openEditor(item = null) {
+  editingId = item?.id ?? null;
+  $("add-form").reset();
+  $("kind").value = item?.kind ?? "link";
+  $("url").value = item?.url ?? "";
+  $("content").value = item?.content ?? "";
+  $("title").value = item?.title ?? "";
+  $("stack").value = item?.stack ?? ($("stack-filter").value || "Inbox");
+  $("form-heading").textContent = item ? "Edit item" : "Add an item";
+  $("save-item").textContent = item ? "Save changes" : "Save item";
+  updateCapture();
+  $("add-form").hidden = false;
+  $("title").focus();
+}
+$("kind").addEventListener("change", updateCapture);
+$("toggle-manual").addEventListener("click", () => openEditor());
+$("cancel").addEventListener("click", closeEditor);
 $("save-current").addEventListener("click", async () => {
   try {
     const tab = await currentTab();
@@ -107,7 +125,8 @@ $("add-form").addEventListener("submit", (event) => {
   event.preventDefault();
   void mutate(
     {
-      type: "add",
+      type: editingId ? "edit" : "add",
+      id: editingId,
       input: {
         kind: $("kind").value,
         content: $("content").value,
@@ -117,11 +136,7 @@ $("add-form").addEventListener("submit", (event) => {
       },
     },
     "Item saved.",
-    () => {
-      $("add-form").reset();
-      updateCapture();
-      $("add-form").hidden = true;
-    },
+    closeEditor,
   );
 });
 $("undo").addEventListener("click", () => {

@@ -5,7 +5,7 @@ function element(tag, className, text) {
   return node;
 }
 
-export function linkCard(link, onFavorite, onRemove, onCopy) {
+export function linkCard(link, onFavorite, onRemove, onCopy, onEdit) {
   const isLink = !link.kind || link.kind === "link";
   const hostname = isLink ? new URL(link.url).hostname : "";
   const card = element("article", "link-card");
@@ -55,6 +55,12 @@ export function linkCard(link, onFavorite, onRemove, onCopy) {
   copy.setAttribute("aria-label", `Copy ${link.title}`);
   copy.addEventListener("click", () => onCopy(link));
   actions.prepend(copy);
+  if (onEdit) {
+    const edit = element("button", "icon-button text-action", "Edit");
+    edit.setAttribute("aria-label", `Edit ${link.title}`);
+    edit.addEventListener("click", () => onEdit(link));
+    actions.append(edit);
+  }
   card.append(badge, content, actions);
   return card;
 }
