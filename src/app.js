@@ -1,4 +1,4 @@
-import { selectLinks, STORAGE_KEY } from "./model.js";
+import { selectLinks, STORAGE_KEY, MAX_BACKUP_BYTES } from "./model.js";
 import { request, currentTab } from "./storage.js";
 import { linkCard } from "./components.js";
 
@@ -190,8 +190,8 @@ $("import-file").addEventListener("change", async () => {
   const file = $("import-file").files[0];
   if (!file) return;
   try {
-    if (file.size > 8_000_000)
-      throw new Error("Backup is too large. Choose a file smaller than 8 MB.");
+    if (file.size > MAX_BACKUP_BYTES)
+      throw new Error("Backup is too large. Choose a file smaller than 128 MB.");
     const backup = JSON.parse(await file.text());
     await mutate(
       { type: "import", backup },

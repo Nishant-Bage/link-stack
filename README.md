@@ -32,6 +32,9 @@ After changing code, build again and click **Reload** on the extension's managem
 - Open a full-width library in a separate tab.
 - Export version 2 JSON backups and restore version 1 or 2 backups by merging new items without overwriting existing items. Old link-only storage remains readable. New backups require this updated extension.
 - Keep multiple open views updated when local storage changes.
+- Edit titles, content, item type, and stack using each card's **Edit** button. Saved dates and favorites are preserved; duplicate content is rejected. Cancel leaves the saved item unchanged.
+- Filter links, text, or email addresses; sort by saved date or title and see the number of matching items. **Reset filters** restores the complete library and newest-first ordering.
+- Restore JSON files up to 128 MB, including text-heavy exports above the old 8 MB limit. The 2,000-item limit still applies, and browser storage quota can be lower than the import file limit.
 
 Only HTTP(S) URLs are accepted. Duplicate detection normalizes URLs while preserving query parameters and fragments because those may identify distinct resources. Link titles are inserted as text, never interpreted as HTML. Domain initials are generated locally instead of fetching external favicons.
 
@@ -62,7 +65,6 @@ The service worker is the only writer. It serializes mutations from popup and li
 
 ## Next improvements
 
-- Edit titles and move existing links between stacks.
 - Keyboard shortcut for saving a page.
 - Accessible keyboard interaction tests in an installed-extension test environment.
 

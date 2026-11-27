@@ -6,6 +6,7 @@ import {
   normalizeUrl,
   selectLinks,
   validateLinks,
+  MAX_BACKUP_BYTES,
 } from "../src/model.js";
 
 const savedAt = "2026-11-14T10:00:00.000Z";
@@ -44,6 +45,19 @@ test('type filters compose with search and sorting preserves source order', () =
   assert.equal(selectLinks(items,{sort:'newest'})[0].id,'note');
   assert.equal(selectLinks(items,{sort:'title'})[0].id,'note');
   assert.deepEqual(items,before);
+});
+
+test('large UTF-8 text libraries round trip within the backup size limit', () => {
+  const items = Array.from({length:400},(_,index)=>({id:String(index),kind:'text',content:'界'.repeat(7990)+index,title:'Note',stack:'Inbox',favorite:false,savedAt}));
+  const backup = {version:2, links:items};
+  const bytes = Buffer.byteLength(JSON.stringify(backup), 'utf8');
+  assert.ok(bytes > 8_000_000);
+  assert.ok(bytes < MAX_BACKUP_BYTES);
+  assert.equal(applyChange([], {type:'import',backup}).length,400);
+});
+
+test('oversized item lists fail validation before import', () => {
+  assert.throws(()=>validateLinks(Array(2001).fill(first[0])), /2,000 items/);
 });
 
 test("normalizes host and default port but preserves meaningful paths, query, and anchors", () => {
