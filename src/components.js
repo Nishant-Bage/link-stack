@@ -25,7 +25,12 @@ export function linkCard(link, onFavorite, onRemove, onCopy, onEdit) {
     anchor.target = "_blank";
     anchor.rel = "noreferrer";
   }
-  const domain = element("p", isLink ? "domain" : "saved-content", isLink ? hostname : link.content);
+  const domain = element("p", isLink ? "domain" : "saved-content", isLink ? link.url : link.content);
+  if (!isLink) {
+    domain.tabIndex = 0;
+    domain.setAttribute("role", "region");
+    domain.setAttribute("aria-label", `Saved content: ${link.title}`);
+  }
   const meta = element("div", "link-meta");
   meta.append(
     element("span", "stack-tag", link.stack),

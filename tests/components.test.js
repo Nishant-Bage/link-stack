@@ -13,7 +13,11 @@ test('cards render text and email inertly, while links remain navigable', () => 
       const content = card.children[1];
       assert.equal(content.children[0].tag, payload.url ? 'a' : 'strong');
       assert.equal(content.children[0].href, payload.url);
-      if (!payload.url) assert.equal(content.children[1].textContent,payload.content);
+      assert.equal(content.children[1].textContent,payload.url ?? payload.content);
+      if (!payload.url) {
+        assert.equal(content.children[1].tabIndex,0);
+        assert.equal(content.children[1].attrs['aria-label'],'Saved content: Saved item');
+      }
       card.children[2].children[0].listeners.click();
       assert.equal(copied,item);
     }

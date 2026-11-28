@@ -279,6 +279,7 @@ input[type="checkbox"] {
 }
 .link-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 9px;
   font-size: 10px;
@@ -299,6 +300,8 @@ input[type="checkbox"] {
 .card-actions button:first-child { font-size: 12px; padding: 5px; }
 .card-actions .text-action { font-size: 12px; padding: 5px; }
 .icon-button {
+  min-width: 32px;
+  min-height: 32px;
   padding: 2px 5px;
   border: 0;
   font-size: 19px;
