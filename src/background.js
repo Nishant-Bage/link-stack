@@ -7,8 +7,10 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id || message?.channel !== "link-stack")
     return;
   const task = queue.then(async () => {
+    if (!message.action || typeof message.action.type !== "string")
+      throw new Error("Invalid library request. Reopen Link Stack and try again.");
     const stored = await chrome.storage.local.get(STORAGE_KEY);
-    const links = validateLinks(stored[STORAGE_KEY] ?? []);
+    const links = validateLinks(stored[STORAGE_KEY] === undefined ? [] : stored[STORAGE_KEY]);
     if (message.action.type === "read") return links;
     const next = applyChange(links, message.action);
     await chrome.storage.local.set({ [STORAGE_KEY]: next });

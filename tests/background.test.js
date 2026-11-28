@@ -66,5 +66,13 @@ test("worker serializes concurrent writes and recovers after failed persistence"
     ),
     undefined,
   );
+  const invalid = await send(null);
+  assert.match(invalid.error, /Invalid library request/);
+  state = {[STORAGE_KEY]:null};
+  const corrupted = await send({type:'add',input:{url:'https://safe.example'}});
+  assert.match(corrupted.error,/not a link list/);
+  assert.equal(state[STORAGE_KEY],null);
+  state = {};
+  assert.equal((await send({type:'read'})).links.length,0);
   delete globalThis.chrome;
 });

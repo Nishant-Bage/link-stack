@@ -65,6 +65,16 @@ The service worker is the only writer. It serializes mutations from popup and li
 
 ## Next improvements
 
+Recent reliability improvements:
+
+- Editors reject stale content changes from another view while allowing independent favorite changes.
+- Switching editors or cancelling asks before discarding unsaved changes. Drafts are not persisted when the popup closes.
+- Libraries display 50 matching items per page; changing filters returns to page one.
+- Text content is keyboard-focusable for scrolling, and link cards expose full URLs for inspection or manual copying.
+- Invalid stored data, including a null library, blocks writes rather than silently starting an empty library.
+
+Automated checks cover these data paths and card semantics. Installed-extension visual and keyboard testing remains a manual check.
+
 - Keyboard shortcut for saving a page.
 - Accessible keyboard interaction tests in an installed-extension test environment.
 
