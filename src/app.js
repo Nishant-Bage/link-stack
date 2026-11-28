@@ -1,12 +1,14 @@
 import { selectLinks, STORAGE_KEY, MAX_BACKUP_BYTES } from "./model.js";
 import { request, currentTab } from "./storage.js";
 import { linkCard } from "./components.js";
+import { paginate } from "./pagination.js";
 
 const $ = (id) => document.getElementById(id);
 let links = [];
 let removed = null;
 let busy = false;
 let editingId = null;
+let page = 1;
 let editingSnapshot = null;
 let draftBaseline = "";
 function draftValue() {
@@ -40,8 +42,14 @@ function render() {
     kind: $("type-filter").value,
     sort: $("sort").value,
   });
+  const paged = paginate(visible, page);
+  page = paged.page;
+  $("pagination").hidden = paged.pages === 1;
+  $("page-label").textContent = `Page ${page} of ${paged.pages}`;
+  $("previous-page").disabled = page === 1;
+  $("next-page").disabled = page === paged.pages;
   $("links").replaceChildren(
-    ...visible.map((link) =>
+    ...paged.items.map((link) =>
       linkCard(
         link,
         () => mutate({ type: "favorite", id: link.id }, "Favorite updated."),
@@ -63,7 +71,7 @@ function render() {
     ),
   );
   $("count").textContent = String(links.length);
-  $("results-count").textContent = `Showing ${visible.length} of ${links.length} items`;
+  $("results-count").textContent = `${visible.length} matching items · ${links.length} total`;
   $("empty").hidden = visible.length > 0;
   $("empty").textContent = links.length
     ? "No matching items. Try another search or filter."
@@ -170,11 +178,14 @@ $("undo").addEventListener("click", () => {
     });
 });
 for (const id of ["search", "stack-filter", "favorites", "type-filter", "sort"])
-  $(id).addEventListener("input", render);
+  $(id).addEventListener("input", () => { page = 1; render(); });
+$("previous-page").addEventListener("click", () => { page--; render(); });
+$("next-page").addEventListener("click", () => { page++; render(); });
 $("reset-filters").addEventListener("click", () => {
   for (const id of ["search", "stack-filter", "type-filter"]) $(id).value = "";
   $("favorites").checked = false;
   $("sort").value = "newest";
+  page = 1;
   render();
 });
 $("expand").addEventListener("click", () =>
