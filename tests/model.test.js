@@ -199,3 +199,12 @@ test('whitespace-only titles fall back to the domain and oversized URLs fail', (
   assert.equal(addLink([], { url: 'https://example.com', title: '   ' }, 'one', savedAt)[0].title, 'example.com');
   assert.throws(() => normalizeUrl('https://example.com/' + 'a'.repeat(8000)), /8,000/);
 });
+
+test('stale edits cannot overwrite newer content but favorites do not conflict', () => {
+  const expected = first[0];
+  const input = {url:expected.url,title:'Updated',stack:'Work'};
+  const changed = applyChange(first,{type:'edit',id:'one',input});
+  assert.throws(()=>applyChange(changed,{type:'edit',id:'one',expected,input:{...input,title:'Stale'}}),/another view/);
+  const favorite = applyChange(first,{type:'favorite',id:'one'});
+  assert.equal(applyChange(favorite,{type:'edit',id:'one',expected,input})[0].favorite,true);
+});

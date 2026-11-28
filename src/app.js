@@ -7,6 +7,7 @@ let links = [];
 let removed = null;
 let busy = false;
 let editingId = null;
+let editingSnapshot = null;
 
 function notify(text, error = false) {
   $("message").textContent = text;
@@ -88,6 +89,7 @@ function updateCapture() {
 }
 function closeEditor() {
   editingId = null;
+  editingSnapshot = null;
   $("add-form").reset();
   updateCapture();
   $("add-form").hidden = true;
@@ -95,6 +97,7 @@ function closeEditor() {
 }
 function openEditor(item = null) {
   editingId = item?.id ?? null;
+  editingSnapshot = item ? { ...item } : null;
   $("add-form").reset();
   $("kind").value = item?.kind ?? "link";
   $("url").value = item?.url ?? "";
@@ -130,6 +133,7 @@ $("add-form").addEventListener("submit", (event) => {
     {
       type: editingId ? "edit" : "add",
       id: editingId,
+      expected: editingSnapshot,
       input: {
         kind: $("kind").value,
         content: $("content").value,

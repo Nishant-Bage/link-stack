@@ -137,6 +137,8 @@ export function applyChange(links, action) {
   if (!existing)
     throw new Error("This link no longer exists. Refresh your library.");
   if (action.type === "edit") {
+    if (action.expected && ["title", "stack", "url", "content", "kind"].some(key => existing[key] !== action.expected[key]))
+      throw new Error("This item was edited in another view. Reopen it before saving; your draft has been kept.");
     const payload = normalizeContent(action.input);
     if (links.some(item => item.id !== existing.id && itemKey(item) === itemKey(payload)))
       throw new Error("This item is already saved.");
