@@ -8,6 +8,14 @@ let removed = null;
 let busy = false;
 let editingId = null;
 let editingSnapshot = null;
+let draftBaseline = "";
+function draftValue() {
+  return JSON.stringify(["kind", "url", "content", "title", "stack"].map(id => $(id).value));
+}
+function canDiscardDraft() {
+  return $("add-form").hidden || draftValue() === draftBaseline ||
+    confirm("Discard your unsaved changes?");
+}
 
 function notify(text, error = false) {
   $("message").textContent = text;
@@ -65,6 +73,8 @@ function render() {
 async function mutate(action, message, onSuccess) {
   if (busy) return;
   busy = true;
+  $("save-item").disabled = true;
+  $("cancel").disabled = true;
   document.body.setAttribute("aria-busy", "true");
   try {
     links = await request(action);
@@ -75,6 +85,8 @@ async function mutate(action, message, onSuccess) {
     notify(error.message, true);
   } finally {
     busy = false;
+    $("save-item").disabled = false;
+    $("cancel").disabled = false;
     document.body.removeAttribute("aria-busy");
   }
 }
@@ -96,6 +108,7 @@ function closeEditor() {
   $("toggle-manual").focus();
 }
 function openEditor(item = null) {
+  if (busy || !canDiscardDraft()) return;
   editingId = item?.id ?? null;
   editingSnapshot = item ? { ...item } : null;
   $("add-form").reset();
@@ -107,12 +120,15 @@ function openEditor(item = null) {
   $("form-heading").textContent = item ? "Edit item" : "Add an item";
   $("save-item").textContent = item ? "Save changes" : "Save item";
   updateCapture();
+  draftBaseline = draftValue();
   $("add-form").hidden = false;
   $("title").focus();
 }
 $("kind").addEventListener("change", updateCapture);
 $("toggle-manual").addEventListener("click", () => openEditor());
-$("cancel").addEventListener("click", closeEditor);
+$("cancel").addEventListener("click", () => {
+  if (!busy && canDiscardDraft()) closeEditor();
+});
 $("save-current").addEventListener("click", async () => {
   try {
     const tab = await currentTab();
